@@ -72,7 +72,7 @@ function ProcessForm() {
   return (
     <form
       action={`${API_URL}/filters/process?filters=${filterId}`}
-      className="flex flex-col border border-gray-400 rounded-xl p-2"
+      className="flex flex-col gap-3 rounded-xl p-4 shadow-md bg-white"
       onSubmit={handleSubmit}
     >
       <ImageInput
@@ -87,7 +87,7 @@ function ProcessForm() {
       />
       <button
         type="submit"
-        className="px-1 py-2 bg-gray-950 rounded-md text-white"
+        className="px-1 py-2 bg-gray-800 hover:bg-gray-900 rounded-md text-white"
       >
         Process image
       </button>
