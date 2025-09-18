@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import ImagePreview from "./ImagePreview";
 import { fetchAvaliableFilters, submitProcessRequest } from "../lib/api";
+import ImageInput from "./ImageInput";
 
 function ProcessForm() {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -17,13 +17,13 @@ function ProcessForm() {
       try {
         const response = await fetchAvaliableFilters();
         setAvaliableFilters(response);
-        setFilterId(response[0])        
+        setFilterId(response[0]);
       } catch (err) {
         console.error("Error fetching filters:", err);
       }
     };
 
-    fetchData()
+    fetchData();
 
     return () => {
       URL.revokeObjectURL(imageURL);
@@ -33,6 +33,15 @@ function ProcessForm() {
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
+    if (file) {
+      setImageURL(URL.createObjectURL(file));
+      setFile(file);
+    }
+  };
+
+  const handleImageDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const file = event.dataTransfer.files[0];
     if (file) {
       setImageURL(URL.createObjectURL(file));
       setFile(file);
@@ -66,18 +75,12 @@ function ProcessForm() {
       className="flex flex-col border border-gray-400 rounded-xl p-2"
       onSubmit={handleSubmit}
     >
-      <ImagePreview imageURL={imageURL} />
-      <div>
-        <label htmlFor="image-file" className="block">
-          Select an image
-        </label>
-        <input
-          id="image-file"
-          type="file"
-          accept="image/png, image/jpeg"
-          onChange={handleImageChange}
-        />
-      </div>
+      {/* <ImagePreview imageURL={imageURL} /> */}
+      <ImageInput
+        imagePreviewURL={imageURL}
+        handleImageChange={handleImageChange}
+        handleImageDrop={handleImageDrop}
+      />
       <div>
         <label htmlFor="" className="block">
           Filter to apply
