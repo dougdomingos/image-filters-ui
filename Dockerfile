@@ -4,12 +4,12 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Install application dependencies
-COPY package.json package-lock.json /app/
-RUN npm install
+COPY package.json yarn.lock /app/
+RUN yarn
 
 # Build application from source
 COPY . .
-RUN npm run build
+RUN yarn build
 
 # Stage 2: Serve application with Nginx
 FROM nginx:alpine
