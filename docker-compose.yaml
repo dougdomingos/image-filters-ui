@@ -2,12 +2,17 @@ services:
   frontend:
     container_name: frontend
     build:
-      dockerfile: dockerfile
+      dockerfile: ./Dockerfile
+    environment:
+      - VITE_API_URL=http://backend:8080
     ports:
-      - 5173:5173
+      - 5173:80
   
   backend:
     container_name: backend
-    image: dougdomingos/image-filter-api
+    image: dougdomingos/image-filters-api
+    environment:
+      - API_OUTPUT_DIR=/tmp/images
+      - MAX_REQUEST_SIZE=10
     ports:
       - 8080:8080
