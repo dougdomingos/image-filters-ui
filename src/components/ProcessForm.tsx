@@ -1,24 +1,38 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
+import ImagePreview from "./ImagePreview";
 
 function ProcessForm() {
   const API_URL = import.meta.env.VITE_API_URL;
+  const navigate = useNavigate();
+
+  const [imageURL, setImageURL] = useState<string>("");
   const [avaliableFilters, setAvaliableFilters] = useState<string[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [filterId, setFilterId] = useState<string>("");
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetch(`${API_URL}/filters`)
       .then((res) => res.json())
       .then((data) => setAvaliableFilters(data.filters))
       .catch((err) => console.error(err));
+
+    return () => {
+      URL.revokeObjectURL(imageURL);
+      setImageURL("");
+    };
   }, []);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files![0];
+    if (file) {
+      setImageURL(URL.createObjectURL(file));
+      setFile(file);
+    }
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    console.log(avaliableFilters);
-    
 
     if (!file || !filterId) {
       alert("Please select a file and a filter before submitting.");
@@ -29,10 +43,13 @@ function ProcessForm() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch(`${API_URL}/filters/process?filters=${filterId}`, {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        `${API_URL}/filters/process?filters=${filterId}`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`Error: ${response.status}`);
@@ -53,6 +70,7 @@ function ProcessForm() {
       className="flex flex-col border border-gray-400 rounded-xl p-2"
       onSubmit={handleSubmit}
     >
+      <ImagePreview imageURL={imageURL} />
       <div>
         <label htmlFor="image-file" className="block">
           Select an image
@@ -61,8 +79,7 @@ function ProcessForm() {
           id="image-file"
           type="file"
           accept="image/png, image/jpeg"
-          onChange={(event) => setFile(event.target.files![0])}
-          placeholder=""
+          onChange={handleImageChange}
         />
       </div>
       <div>
@@ -76,7 +93,9 @@ function ProcessForm() {
           onChange={(event) => setFilterId(event.target.value)}
         >
           {avaliableFilters.map((item) => (
-            <option value={item}>{item}</option>
+            <option key={item} value={item}>
+              {item}
+            </option>
           ))}
         </select>
       </div>
