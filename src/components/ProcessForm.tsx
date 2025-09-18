@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { fetchAvaliableFilters, submitProcessRequest } from "../lib/api";
 import ImageInput from "./ImageInput";
+import FilterInput from "./FilterInput";
 
 function ProcessForm() {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -17,7 +18,6 @@ function ProcessForm() {
       try {
         const response = await fetchAvaliableFilters();
         setAvaliableFilters(response);
-        setFilterId(response[0]);
       } catch (err) {
         console.error("Error fetching filters:", err);
       }
@@ -75,27 +75,16 @@ function ProcessForm() {
       className="flex flex-col border border-gray-400 rounded-xl p-2"
       onSubmit={handleSubmit}
     >
-      {/* <ImagePreview imageURL={imageURL} /> */}
       <ImageInput
         imagePreviewURL={imageURL}
         handleImageChange={handleImageChange}
         handleImageDrop={handleImageDrop}
       />
-      <div>
-        <label htmlFor="" className="block">
-          Filter to apply
-        </label>
-        <select
-          value={filterId}
-          onChange={(event) => setFilterId(event.target.value)}
-        >
-          {avaliableFilters.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </div>
+      <FilterInput
+        filterId={filterId}
+        avaliableFilters={avaliableFilters}
+        handleSelect={(event) => setFilterId(event.target.value)}
+      />
       <button
         type="submit"
         className="px-1 py-2 bg-gray-950 rounded-md text-white"
