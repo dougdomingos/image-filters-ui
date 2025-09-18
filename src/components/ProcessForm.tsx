@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import ImagePreview from "./ImagePreview";
+import { fetchAvaliableFilters, submitProcessRequest } from "../lib/api";
 
 function ProcessForm() {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -12,10 +13,17 @@ function ProcessForm() {
   const [filterId, setFilterId] = useState<string>("");
 
   useEffect(() => {
-    fetch(`${API_URL}/filters`)
-      .then((res) => res.json())
-      .then((data) => setAvaliableFilters(data.filters))
-      .catch((err) => console.error(err));
+    const fetchData = async () => {
+      try {
+        const response = await fetchAvaliableFilters();
+        setAvaliableFilters(response);
+        setFilterId(response[0])        
+      } catch (err) {
+        console.error("Error fetching filters:", err);
+      }
+    };
+
+    fetchData()
 
     return () => {
       URL.revokeObjectURL(imageURL);
@@ -42,23 +50,11 @@ function ProcessForm() {
     try {
       const formData = new FormData();
       formData.append("image", file);
-
-      const response = await fetch(
-        `${API_URL}/filters/process?filters=${filterId}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-
-      const result = await response.json();
-
-      // Pass the API response to ResultView
-      navigate("/result", { state: result });
+      const response = await submitProcessRequest({
+        filter: filterId,
+        requestData: formData,
+      });
+      navigate("/result", { state: response });
     } catch (err) {
       console.error("Error submitting form:", err);
     }
@@ -87,8 +83,6 @@ function ProcessForm() {
           Filter to apply
         </label>
         <select
-          name=""
-          id=""
           value={filterId}
           onChange={(event) => setFilterId(event.target.value)}
         >
