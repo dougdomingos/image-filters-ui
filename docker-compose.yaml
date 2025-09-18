@@ -10,7 +10,7 @@ services:
   
   backend:
     container_name: backend
-    image: dougdomingos/image-filters-api
+    image: dougdomingos/image-filters-api:v1.1
     environment:
       - API_OUTPUT_DIR=/tmp/images
       - MAX_REQUEST_SIZE=10
